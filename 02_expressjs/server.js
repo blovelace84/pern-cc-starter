@@ -7,6 +7,13 @@ const router = express.Router();
 
 app.use(express.json());
 
+app.use((req, res, next) => {
+    const timestamp = new Date().toISOString();
+
+    console.log(`[${timestamp}] ${req.method} ${req.url}`);
+    next();
+})
+
 let cars =[
     {id: 1, make: 'Toyota', model: 'Camry', year: 2022, price: 28000},
     {id: 2, make: 'Honda', model: 'Civic', year: 2021, price: 22000},
@@ -65,7 +72,15 @@ router.put('/:id', (req, res) => {
 });
 
 router.delete('/:id', (req, res) => {
-    res.send('Delete car');
+    const id = Number(req.params.id);
+    const index = cars.findIndex(c => c.id === id);
+
+    if(index === -1) {
+        return res.status(404).json({ error: 'Car not found' });
+    }
+
+    const deleted = cars.splice(index, 1)[0];
+    res.json({ message: 'Car deleted', car: deleted });
 });
 
 
