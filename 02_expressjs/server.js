@@ -21,21 +21,54 @@ router.get('/', (req, res) => {
     res.json(cars);
 })
 
+router.get('/:id', (req, res) => {
+    const id = parseInt(req.params.id);
+    const car = cars.find((car) => car.id === id);
+
+    if(!car) return res.status(404).send("car not found");
+    res.json(car);
+});
+
 router.post('/', (req, res) => {
-    res.send('New car');
+    const { make, model, year, price } = req.body;
+    if(!make || !model || !year || !price) {
+        return res.status(400).json({ error: 'Missing fields' });
+    }
+
+    const newCar = {
+        id: cars.length + 1,
+        make,
+        model,
+        year,
+        price
+    };
+    cars.push(newCar);
+    res.status(201).json(newCar);
 });
 
 router.put('/:id', (req, res) => {
-    res.send('Update car');
+    const id = Number(req.params.id);
+    const index = cars.findIndex((c => c.id === id));
+
+    if(index === -1) {
+        return res.status(404).json({ error: 'Car not found' });
+    }
+
+    const { make, model, year, price } = req.body;
+
+    if(make) cars[index].make = make;
+    if(model) cars[index].model = model;
+    if(year) cars[index].year = year;
+    if(price) cars[index].price = price;
+
+    res.json(cars[index]);
 });
 
 router.delete('/:id', (req, res) => {
     res.send('Delete car');
 });
 
-router.get('/:id', (req, res) => {
-    res.send('Get car');
-});
+
 
 app.use('/api/v1/cars', router);
 
